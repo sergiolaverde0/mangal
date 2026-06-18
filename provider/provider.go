@@ -1,11 +1,11 @@
 package provider
 
 import (
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/provider/custom"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/util"
-	"github.com/sergiolaverde0/mangal/where"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/provider/custom"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/util"
+	"github.com/metafates/mangal/where"
 	"github.com/samber/lo"
 	"os"
 	"path/filepath"

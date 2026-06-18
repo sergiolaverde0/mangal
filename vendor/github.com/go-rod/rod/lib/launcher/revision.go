@@ -2,8 +2,8 @@
 
 package launcher
 
-// RevisionDefault for chromium.
-const RevisionDefault = 1321438
+// RevisionDefault for chromium
+const RevisionDefault = 1087031
 
-// RevisionPlaywright for arm linux.
-const RevisionPlaywright = 1124
+// RevisionPlaywright for arm linux
+const RevisionPlaywright = 1041

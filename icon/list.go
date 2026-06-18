@@ -1,8 +1,8 @@
 package icon
 
 import (
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/style"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/style"
 )
 
 type Icon int

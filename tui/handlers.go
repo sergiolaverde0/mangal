@@ -2,18 +2,18 @@ package tui
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/anilist"
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/downloader"
-	"github.com/sergiolaverde0/mangal/installer"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/provider"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/style"
-	"github.com/sergiolaverde0/mangal/util"
 	"github.com/charmbracelet/bubbles/list"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/metafates/mangal/anilist"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/downloader"
+	"github.com/metafates/mangal/installer"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/provider"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/style"
+	"github.com/metafates/mangal/util"
 	"github.com/spf13/viper"
 	"golang.org/x/exp/slices"
 	"strings"
@@ -31,8 +31,8 @@ func (b *statefulBubble) loadScrapers() tea.Cmd {
 		}
 		b.progressStatus = "Scrapers Loaded"
 
-		slices.SortFunc(scrapers, func(a, b *installer.Scraper) int {
-			return strings.Compare(b.Name, a.Name)
+		slices.SortFunc(scrapers, func(a, b *installer.Scraper) bool {
+			return strings.Compare(a.Name, b.Name) < 0
 		})
 
 		var items = make([]list.Item, len(scrapers))
@@ -190,13 +190,13 @@ func (b *statefulBubble) waitForMangas() tea.Cmd {
 func (b *statefulBubble) getChapters(manga *source.Manga) tea.Cmd {
 	return func() tea.Msg {
 		log.Info("getting chapters of " + manga.Name)
-		err := manga.Source.LoadChaptersOf(manga)
+		chapters, err := manga.Source.ChaptersOf(manga)
 		if err != nil {
 			log.Error(err)
 			b.errorChannel <- err
 		} else {
-			log.Infof("found %s", util.Quantify(len(manga.Chapters), "chapter", "chapters"))
-			b.foundChaptersChannel <- manga.Chapters
+			log.Infof("found %s", util.Quantify(len(chapters), "chapter", "chapters"))
+			b.foundChaptersChannel <- chapters
 		}
 
 		return nil

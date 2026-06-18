@@ -1,10 +1,10 @@
 package tui
 
 import (
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/style"
 	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/list"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/style"
 )
 
 type statefulKeymap struct {

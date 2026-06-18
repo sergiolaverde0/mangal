@@ -2,8 +2,8 @@ package history
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/source"
 	. "github.com/smartystreets/goconvey/convey"
 	"testing"
 )
@@ -18,11 +18,11 @@ func (testSource) Search(_ string) ([]*source.Manga, error) {
 	panic("")
 }
 
-func (testSource) LoadChaptersOf(manga *source.Manga) error {
+func (testSource) ChaptersOf(_ *source.Manga) ([]*source.Chapter, error) {
 	panic("")
 }
 
-func (testSource) LoadPagesOf(chapter *source.Chapter) error {
+func (testSource) PagesOf(_ *source.Chapter) ([]*source.Page, error) {
 	panic("")
 }
 

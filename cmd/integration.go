@@ -3,11 +3,11 @@ package cmd
 import (
 	"fmt"
 	"github.com/AlecAivazis/survey/v2"
-	"github.com/sergiolaverde0/mangal/icon"
-	"github.com/sergiolaverde0/mangal/integration/anilist"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/open"
+	"github.com/metafates/mangal/icon"
+	"github.com/metafates/mangal/integration/anilist"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/open"
 	"github.com/samber/lo"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -29,7 +29,7 @@ var integrationAnilistCmd = &cobra.Command{
 	Use:   "anilist",
 	Short: "Integration with Anilist",
 	Long: `Integration with Anilist.
-See https://github.com/sergiolaverde0/mangal/wiki/Anilist-Integration for more information`,
+See https://github.com/metafates/mangal/wiki/Anilist-Integration for more information`,
 	Run: func(cmd *cobra.Command, args []string) {
 		if lo.Must(cmd.Flags().GetBool("disable")) {
 			viper.Set(key.AnilistEnable, false)
@@ -69,7 +69,7 @@ See https://github.com/sergiolaverde0/mangal/wiki/Anilist-Integration for more i
 
 		if viper.GetString(key.AnilistID) == "" {
 			input := survey.Input{
-				Message: "Anilsit client ID is not set. Please enter it:",
+				Message: "Anilist client ID is not set. Please enter it:",
 				Help:    "",
 			}
 			var response string
@@ -87,7 +87,7 @@ See https://github.com/sergiolaverde0/mangal/wiki/Anilist-Integration for more i
 
 		if viper.GetString(key.AnilistSecret) == "" {
 			input := survey.Input{
-				Message: "Anilsit client secret is not set. Please enter it:",
+				Message: "Anilist client secret is not set. Please enter it:",
 				Help:    "",
 			}
 			var response string
@@ -122,7 +122,7 @@ See https://github.com/sergiolaverde0/mangal/wiki/Anilist-Integration for more i
 			}
 
 			input := survey.Input{
-				Message: "Anilsit code is not set. Please copy it from the link and paste in here:",
+				Message: "Anilist code is not set. Please copy it from the link and paste in here:",
 				Help:    "",
 			}
 

@@ -1,9 +1,9 @@
 package update
 
 import (
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/log"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/log"
 	"os"
 	"path/filepath"
 )
@@ -27,6 +27,8 @@ func getChapters(manga string) ([]*downloadedChapter, error) {
 		switch filepath.Ext(name)[1:] {
 		case constant.FormatCBZ:
 			chapters = append(chapters, &downloadedChapter{path: path, format: constant.FormatCBZ})
+		case constant.FormatPDF:
+			chapters = append(chapters, &downloadedChapter{path: path, format: constant.FormatPDF})
 		case constant.FormatZIP:
 			chapters = append(chapters, &downloadedChapter{path: path, format: constant.FormatZIP})
 		}

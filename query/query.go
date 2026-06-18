@@ -1,9 +1,9 @@
 package query
 
 import (
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/where"
 	"github.com/metafates/gache"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/where"
 )
 
 type queryRecord struct {

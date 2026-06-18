@@ -1,6 +1,6 @@
 package custom
 
-import "github.com/sergiolaverde0/mangal/constant"
+import "github.com/metafates/mangal/constant"
 
 var mustHave = []string{
 	constant.SearchMangaFn,

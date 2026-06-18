@@ -1,13 +1,13 @@
 package history
 
 import (
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/integration"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/where"
 	"github.com/metafates/gache"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/integration"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/where"
 	"github.com/spf13/viper"
 )
 

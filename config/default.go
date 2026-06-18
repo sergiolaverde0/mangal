@@ -3,10 +3,10 @@ package config
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/style"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/style"
 	"github.com/samber/lo"
 	"github.com/spf13/viper"
 	"reflect"
@@ -101,7 +101,7 @@ func (f *Field) Pretty() string {
 
 func (f *Field) Env() string {
 	env := strings.ToUpper(EnvKeyReplacer.Replace(f.Key))
-	appPrefix := strings.ToUpper(constant.Mangal + "_")
+	appPrefix := strings.ToUpper(constant.Koma + "_")
 
 	if strings.HasPrefix(env, appPrefix) {
 		return env
@@ -142,8 +142,6 @@ Path forbidden symbols will be replaced with "_"
 Available variables:
 {index}          - index of the chapters
 {padded-index}   - same as index but padded with leading zeros
-{number}         - chapter number (like 13, 13.5)
-{padded-number}  - same as chapter but padded with leading zeros
 {chapters-count} - total number of chapters
 {chapter}        - name of the chapter
 {manga}          - name of the manga
@@ -194,6 +192,11 @@ Type "mangal sources list" to show available sources`,
 		`Whether to download manga cover or not`,
 	},
 	{
+		key.DownloaderEscapeWhitespace,
+		true,
+		`Replace whitespace with underscore in downloaded files`,
+	},
+	{
 		key.FormatsUse,
 		"pdf",
 		`Default format to export chapters
@@ -205,17 +208,7 @@ Available options are: pdf, zip, cbz, plain`,
 		`Will skip images that can't be converted to the specified format 
 Example: if you want to export to pdf, but some images are gifs, they will be skipped`,
 	},
-	{
-		key.ImageConversion,
-		"webp",
-		`Chose the format to convert the pages in (not for PDF).
-Available options are: none, webp`,
-	},
-	{
-		key.ImageConversionQuality,
-		90,
-		`Quality for level for webp conversion`,
-	},
+
 	{
 		key.MetadataFetchAnilist,
 		true,
@@ -315,18 +308,6 @@ Available options are: emoji, kaomoji, plain, squares, nerd (nerd-font required)
 		`Preferred language for mangadex
 Use "any" to show all languages`,
 	},
-
-	{
-		key.SourceHeadlessUseFlaresolverr,
-		false,
-		"Use FlareSolvrr to bypass cloudflare protection for headless sources",
-	},
-	{
-		key.SourceHeadlessFlaresolverrURL,
-		"",
-		"FlareSolvrr server URL",
-	},
-
 	{
 		key.MangadexNSFW,
 		false,
@@ -338,9 +319,9 @@ Use "any" to show all languages`,
 		"Show chapters that cannot be downloaded",
 	},
 	{
-		key.MangadexAvoidDuplicateChapters,
-		false,
-		"Avoid duplicated chapter when multiple scanlation team translated them",
+		key.MangadexRequestDelay,
+		200,
+		"Delay between MangaDex API requests in milliseconds (0 to disable)",
 	},
 	{
 		key.InstallerUser,
@@ -411,7 +392,7 @@ panic, fatal, error, warn, info, debug, trace`,
 	{
 		key.TUIReadOnEnter,
 		true,
-		"Read chapter on enter if other chapters aren't selected",
+		"Read chapter on enter if other chapters aren't selected. Download otherwise",
 	},
 	{
 		key.TUISearchPromptString,

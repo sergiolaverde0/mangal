@@ -3,7 +3,7 @@ package key
 // DefinedFieldsCount is the number of fields defined in this package.
 // You have to manually update this number when you add a new field
 // to check later if every field has a defined default value
-const DefinedFieldsCount = 58
+const DefinedFieldsCount = 55
 
 const (
 	DownloaderPath                = "downloader.path"
@@ -16,13 +16,12 @@ const (
 	DownloaderDownloadCover       = "downloader.download_cover"
 	DownloaderRedownloadExisting  = "downloader.redownload_existing"
 	DownloaderReadDownloaded      = "downloader.read_downloaded"
+	DownloaderEscapeWhitespace    = "downloader.escape_whitespace"
 )
 
 const (
 	FormatsUse                   = "formats.use"
 	FormatsSkipUnsupportedImages = "formats.skip_unsupported_images"
-	ImageConversion              = "formats.image_conversion_format"
-	ImageConversionQuality       = "formats.image_conversion_quality"
 )
 
 const (
@@ -65,12 +64,7 @@ const (
 	MangadexLanguage                = "mangadex.language"
 	MangadexNSFW                    = "mangadex.nsfw"
 	MangadexShowUnavailableChapters = "mangadex.show_unavailable_chapters"
-	MangadexAvoidDuplicateChapters  = "mangadex.avoid_duplicated_chapters"
-)
-
-const (
-	SourceHeadlessUseFlaresolverr = "source.headless.use_flaresolverr"
-	SourceHeadlessFlaresolverrURL = "source.headless.flaresolverr_url"
+	MangadexRequestDelay            = "mangadex.request_delay"
 )
 
 const (

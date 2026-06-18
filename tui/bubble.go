@@ -1,15 +1,6 @@
 package tui
 
 import (
-	"github.com/sergiolaverde0/mangal/anilist"
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/history"
-	"github.com/sergiolaverde0/mangal/installer"
-	key2 "github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/provider"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/style"
-	"github.com/sergiolaverde0/mangal/util"
 	"github.com/charmbracelet/bubbles/help"
 	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/list"
@@ -18,6 +9,15 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/metafates/mangal/anilist"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/history"
+	"github.com/metafates/mangal/installer"
+	key2 "github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/provider"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/style"
+	"github.com/metafates/mangal/util"
 	"github.com/samber/lo"
 	"github.com/samber/mo"
 	"github.com/spf13/viper"
@@ -75,6 +75,12 @@ type statefulBubble struct {
 	succededChapters []*source.Chapter
 
 	searchSuggestion mo.Option[string]
+}
+
+func (b *statefulBubble) closeSources() {
+	for _, src := range b.selectedSources {
+		source.CloseSource(src)
+	}
 }
 
 func (b *statefulBubble) raiseError(err error) {
@@ -296,10 +302,10 @@ func (b *statefulBubble) loadProviders() tea.Cmd {
 			internal: p,
 		})
 	}
-	slices.SortFunc(items, func(a, b list.Item) int {
+	slices.SortFunc(items, func(a, b list.Item) bool {
 		// temporary workaround for placing mangadex second because it is not stable for now
 		// but, you know, there is nothing more permanent than a temporary solution
-		return strings.Compare(a.FilterValue(), b.FilterValue())
+		return strings.Compare(a.FilterValue(), b.FilterValue()) > 0
 	})
 
 	var customItems []list.Item
@@ -308,8 +314,8 @@ func (b *statefulBubble) loadProviders() tea.Cmd {
 			internal: p,
 		})
 	}
-	slices.SortFunc(customItems, func(a, b list.Item) int {
-		return strings.Compare(b.FilterValue(), a.FilterValue())
+	slices.SortFunc(customItems, func(a, b list.Item) bool {
+		return strings.Compare(a.FilterValue(), b.FilterValue()) < 0
 	})
 
 	// built-in providers should come first
@@ -323,11 +329,11 @@ func (b *statefulBubble) loadHistory() (tea.Cmd, error) {
 	}
 
 	chapters := lo.Values(saved)
-	slices.SortFunc(chapters, func(a, b *history.SavedChapter) int {
+	slices.SortFunc(chapters, func(a, b *history.SavedChapter) bool {
 		if a.MangaName == b.MangaName {
-			return strings.Compare(b.Name, a.Name)
+			return a.Name < b.Name
 		}
-		return strings.Compare(b.MangaName, a.MangaName)
+		return a.MangaName < b.MangaName
 	})
 
 	var items []list.Item

@@ -2,12 +2,12 @@ package tui
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/icon"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/style"
-	"github.com/sergiolaverde0/mangal/util"
 	"github.com/charmbracelet/lipgloss"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/icon"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/style"
+	"github.com/metafates/mangal/util"
 	"github.com/muesli/reflow/wrap"
 	"github.com/spf13/viper"
 	"math/rand"
@@ -80,7 +80,7 @@ func (b *statefulBubble) viewSearch() string {
 			"",
 			fmt.Sprintf("Search %s ?", style.Fg(color.Yellow)(b.searchSuggestion.MustGet())),
 			"",
-			fmt.Sprintf("Press %s to accept", style.Bold(b.keymap.acceptSearchSuggestion.Help().Key)),
+			fmt.Sprintf("Press %s to accept", style.Bold(style.Faint(b.keymap.acceptSearchSuggestion.Help().Key))),
 		)
 	}
 

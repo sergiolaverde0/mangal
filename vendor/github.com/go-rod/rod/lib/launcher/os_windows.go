@@ -1,4 +1,4 @@
-//go:build windows
+// +build windows
 
 package launcher
 
@@ -23,6 +23,6 @@ func terminateProcess(pid int) {
 		return
 	}
 
-	_ = syscall.TerminateProcess(handle, 0)
-	_ = syscall.CloseHandle(handle)
+	syscall.TerminateProcess(handle, 0)
+	syscall.CloseHandle(handle)
 }

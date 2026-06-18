@@ -1,8 +1,8 @@
 package source
 
 import (
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/util"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/util"
 	"github.com/samber/lo"
 	. "github.com/smartystreets/goconvey/convey"
 	"os"
@@ -28,11 +28,11 @@ func (t testSource) Search(string) (mangas []*Manga, err error) {
 	return
 }
 
-func (t testSource) LoadChaptersOf(*Manga) (err error) {
+func (t testSource) ChaptersOf(*Manga) (chapters []*Chapter, err error) {
 	return
 }
 
-func (t testSource) LoadPagesOf(*Chapter) (err error) {
+func (t testSource) PagesOf(*Chapter) (pages []*Page, err error) {
 	return
 }
 

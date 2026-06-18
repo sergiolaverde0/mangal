@@ -3,18 +3,18 @@ package mangadex
 import (
 	"bytes"
 	"errors"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/source"
 	"path/filepath"
 )
 
-func (m *Mangadex) LoadPagesOf(chapter *source.Chapter) error {
+func (m *Mangadex) PagesOf(chapter *source.Chapter) ([]*source.Page, error) {
 	downloader, err := m.client.AtHome.NewMDHomeClient(chapter.ID, "data", false)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	if len(downloader.Pages) == 0 {
-		return errors.New("there were no pages for this chapter")
+		return nil, errors.New("there were no pages for this chapter")
 	}
 
 	var pages = make([]*source.Page, len(downloader.Pages))
@@ -22,11 +22,11 @@ func (m *Mangadex) LoadPagesOf(chapter *source.Chapter) error {
 	for i, name := range downloader.Pages {
 		image, err := downloader.GetChapterPage(name)
 		if err != nil {
-			return err
+			return nil, err
 		}
 
 		if len(image) == 0 {
-			return errors.New("image is empty")
+			return nil, errors.New("image is empty")
 		}
 
 		page := source.Page{
@@ -41,5 +41,5 @@ func (m *Mangadex) LoadPagesOf(chapter *source.Chapter) error {
 	}
 
 	chapter.Pages = pages
-	return nil
+	return pages, nil
 }

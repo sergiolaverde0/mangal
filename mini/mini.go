@@ -2,9 +2,10 @@ package mini
 
 import (
 	"errors"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/util"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/util"
 	"github.com/samber/lo"
+	"os"
 )
 
 var (
@@ -112,7 +113,10 @@ func (m *mini) handleState() error {
 	case chaptersDownloadState:
 		return m.handleChaptersDownloadState()
 	case quitState:
-		util.Exit(0)
+		if m.selectedSource != nil {
+			source.CloseSource(m.selectedSource)
+		}
+		os.Exit(0)
 	}
 
 	return nil

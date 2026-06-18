@@ -1,8 +1,8 @@
 package custom
 
 import (
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/source"
 	lua "github.com/yuin/gopher-lua"
 	"strconv"
 )

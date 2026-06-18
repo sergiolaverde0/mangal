@@ -2,8 +2,8 @@ package inline
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/util"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/util"
 	"github.com/samber/lo"
 	"github.com/samber/mo"
 	"io"
@@ -25,6 +25,7 @@ type Options struct {
 	Json                bool
 	PopulatePages       bool
 	Query               string
+	DownloadDir         string
 	MangaPicker         mo.Option[MangaPicker]
 	ChaptersFilter      mo.Option[ChaptersFilter]
 }
@@ -86,8 +87,7 @@ func ParseChaptersFilter(description string) (ChaptersFilter, error) {
 	}
 
 	return func(chapters []*source.Chapter) ([]*source.Chapter, error) {
-		maxIndex := len(chapters) - 1
-		if maxIndex == 0 {
+		if len(chapters) == 0 {
 			return chapters, nil
 		}
 
@@ -95,7 +95,7 @@ func ParseChaptersFilter(description string) (ChaptersFilter, error) {
 		case first:
 			return chapters[0:1], nil
 		case last:
-			return chapters[maxIndex:], nil
+			return chapters[len(chapters)-1:], nil
 		case all:
 			return chapters, nil
 		default:
@@ -108,7 +108,7 @@ func ParseChaptersFilter(description string) (ChaptersFilter, error) {
 			}
 
 			from := lo.Must(strconv.ParseUint(groups[from], 10, 16))
-			from = util.Min(from, uint64(maxIndex))
+			from = util.Min(from, uint64(len(chapters)))
 
 			n := groups[to]
 			if n == "" {
@@ -116,7 +116,7 @@ func ParseChaptersFilter(description string) (ChaptersFilter, error) {
 			}
 
 			to := lo.Must(strconv.ParseUint(n, 10, 16))
-			to = util.Min(to, uint64(maxIndex))
+			to = util.Min(to, uint64(len(chapters)))
 
 			if from > to {
 				from, to = to, from

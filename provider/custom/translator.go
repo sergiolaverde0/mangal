@@ -2,14 +2,13 @@ package custom
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/source"
 	"github.com/samber/lo"
 	lua "github.com/yuin/gopher-lua"
 	"net/url"
 	"path/filepath"
 	"strconv"
 	"strings"
-	"time"
 )
 
 type mapping lo.Tuple4[lua.LValueType, bool, func(string) error, string]
@@ -90,43 +89,10 @@ func chapterFromTable(table *lua.LTable, manga *source.Manga, index uint16) (cha
 	}
 
 	mappings := map[string]mapping{
-		"name": {A: lua.LTString, B: true, C: func(v string) error {
-			trimmed := strings.TrimSpace(v)
-			// Split the input string around one or more consecutive white space characters
-			fields := strings.Fields(trimmed)
-			// Concatenate the substrings with a single space separator
-			chapter.Name = strings.Join(fields, " ")
-			return nil
-		}},
+		"name":          {A: lua.LTString, B: true, C: func(v string) error { chapter.Name = strings.Join(strings.Fields(v), " "); return nil }},
 		"url":           {A: lua.LTString, B: true, C: func(v string) error { chapter.URL = v; return nil }},
 		"volume":        {A: lua.LTString, B: false, C: func(v string) error { chapter.Volume = v; return nil }},
 		"manga_summary": {A: lua.LTString, B: false, C: func(v string) error { manga.Metadata.Summary = v; return nil }},
-		"scanlation": {A: lua.LTString, B: false, C: func(v string) error {
-			chapter.Scanlations = lo.Map(strings.Split(v, ","), func(team string, _ int) string {
-				return strings.TrimSpace(team)
-			})
-			return nil
-		}},
-		"chapter_date": {A: lua.LTString, B: false, C: func(v string) error {
-			if v == "" {
-				return nil
-			}
-			parsedTime, err := time.Parse("2006-01-02", v)
-			if err != nil {
-				return nil
-			}
-			chapter.ChapterDate = &parsedTime
-			return nil
-		}},
-		"number": {A: lua.LTNumber, B: false, C: func(v string) error {
-			chapterNumber, err := strconv.ParseFloat(v, 32)
-			if err != nil {
-				chapterNumber = float64(index)
-			}
-			chapter.Number = float32(chapterNumber)
-			return nil
-		}},
-
 		"manga_genres": {A: lua.LTString, B: false, C: func(v string) error {
 			manga.Metadata.Genres = lo.Map(strings.Split(v, ","), func(genre string, _ int) string {
 				return strings.TrimSpace(genre)

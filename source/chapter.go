@@ -2,14 +2,12 @@ package source
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/style"
-	"github.com/sergiolaverde0/mangal/util"
 	"github.com/dustin/go-humanize"
-	"github.com/samber/lo"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/style"
+	"github.com/metafates/mangal/util"
 	"github.com/samber/mo"
 	"github.com/spf13/viper"
 	"os"
@@ -23,8 +21,6 @@ import (
 type Chapter struct {
 	// Name of the chapter
 	Name string `json:"name" jsonschema:"description=Name of the chapter"`
-	// Number represent the chapter number like 145.5 0.5
-	Number float32 `json:"number" jsonschema:"description=Number of the chapter as defined in its source"`
 	// URL of the chapter
 	URL string `json:"url" jsonschema:"description=URL of the chapter"`
 	// Index of the chapter in the manga.
@@ -33,14 +29,12 @@ type Chapter struct {
 	ID string `json:"id" jsonschema:"description=ID of the chapter in the source"`
 	// Volume which the chapter belongs to.
 	Volume string `json:"volume" jsonschema:"description=Volume which the chapter belongs to"`
+	// PublishDate is the original publish date of the chapter from the source.
+	PublishDate date `json:"publish_date" jsonschema:"description=Original publish date of the chapter"`
 	// Manga that the chapter belongs to.
 	Manga *Manga `json:"-"`
 	// Pages of the chapter.
 	Pages []*Page `json:"pages" jsonschema:"description=Pages of the chapter"`
-	// Date when the chapter was released.
-	ChapterDate *time.Time `json:"chapter_date" jsonschema:"description=Date when the chapter was released"`
-	// Scanlations team that translated the chapter.
-	Scanlations []string `json:"scanlation,omitempty" jsonschema:"description=Scanlations team(s) that translated the chapter"`
 
 	isDownloaded mo.Option[bool]
 	size         uint64
@@ -50,19 +44,11 @@ func (c *Chapter) String() string {
 	return c.Name
 }
 
-func (c *Chapter) UpdatePages(pages []*Page) {
-	c.Pages = pages
-	c.size = lo.SumBy(pages, func(item *Page) uint64 {
-		return item.Size
-	})
-}
-
 // DownloadPages downloads the Pages contents of the Chapter.
 // Pages needs to be set before calling this function.
 func (c *Chapter) DownloadPages(temp bool, progress func(string)) (err error) {
-	if c.Pages == nil || len(c.Pages) == 0 {
-		log.Error("Couldn't find any pages")
-		return fmt.Errorf("couldn't find pages to download for chapter %d", c.Index)
+	if len(c.Pages) == 0 {
+		return fmt.Errorf("chapter %q has no pages", c.Name)
 	}
 
 	c.size = 0
@@ -78,9 +64,9 @@ func (c *Chapter) DownloadPages(temp bool, progress func(string)) (err error) {
 	wg := sync.WaitGroup{}
 	wg.Add(len(c.Pages))
 
-	for _, page := range c.Pages {
+	for i, page := range c.Pages {
 		if page == nil {
-			return fmt.Errorf("page #%d is empty, aborting download", page.Index)
+			return fmt.Errorf("page #%d is nil, aborting download", i)
 		}
 
 		d := func(page *Page) {
@@ -126,8 +112,6 @@ func (c *Chapter) formattedName() (name string) {
 	for variable, value := range map[string]string{
 		"manga":          c.Manga.Name,
 		"chapter":        c.Name,
-		"number":         strings.TrimSuffix(fmt.Sprintf("%.1f", c.Number), ".0"),
-		"padded-number":  strings.TrimSuffix(fmt.Sprintf("%04.1f", c.Number), ".0"),
 		"index":          fmt.Sprintf("%d", c.Index),
 		"padded-index":   fmt.Sprintf("%04d", c.Index),
 		"chapters-count": fmt.Sprintf("%d", len(c.Manga.Chapters)),
@@ -169,6 +153,7 @@ func (c *Chapter) IsDownloaded() bool {
 }
 
 func (c *Chapter) path(relativeTo string, createVolumeDir bool) (path string, err error) {
+	path = relativeTo
 	if createVolumeDir {
 		path = filepath.Join(path, util.SanitizeFilename(c.Volume))
 		err = filesystem.Api().MkdirAll(path, os.ModePerm)
@@ -177,7 +162,7 @@ func (c *Chapter) path(relativeTo string, createVolumeDir bool) (path string, er
 		}
 	}
 
-	path = filepath.Join(relativeTo, c.Filename())
+	path = filepath.Join(path, c.Filename())
 	return
 }
 
@@ -196,7 +181,28 @@ func (c *Chapter) Source() Source {
 }
 
 func (c *Chapter) ComicInfo() *ComicInfo {
-	var day, month, year = getChapterDate(c)
+	var (
+		day, month, year int
+	)
+
+	if viper.GetBool(key.MetadataComicInfoXMLAddDate) {
+		if viper.GetBool(key.MetadataComicInfoXMLAlternativeDate) {
+			// get current date
+			t := time.Now()
+			day = t.Day()
+			month = int(t.Month())
+			year = t.Year()
+		} else if c.PublishDate.Year != 0 {
+			// use chapter publish date from source if available
+			day = c.PublishDate.Day
+			month = c.PublishDate.Month
+			year = c.PublishDate.Year
+		} else {
+			day = c.Manga.Metadata.StartDate.Day
+			month = c.Manga.Metadata.StartDate.Month
+			year = c.Manga.Metadata.StartDate.Year
+		}
+	} // empty dates will be omitted
 
 	return &ComicInfo{
 		XmlnsXsd: "http://www.w3.org/2001/XMLSchema",
@@ -204,7 +210,7 @@ func (c *Chapter) ComicInfo() *ComicInfo {
 
 		Title:      c.Name,
 		Series:     c.Manga.Name,
-		Number:     strings.TrimSuffix(fmt.Sprintf("%.1f", c.Number), ".0"),
+		Number:     int(c.Index),
 		Web:        c.URL,
 		Genre:      strings.Join(c.Manga.Metadata.Genres, ","),
 		PageCount:  len(c.Pages),
@@ -220,37 +226,6 @@ func (c *Chapter) ComicInfo() *ComicInfo {
 		Translator: strings.Join(c.Manga.Metadata.Staff.Translation, ","),
 		Tags:       strings.Join(c.Manga.Metadata.Tags, ","),
 		Notes:      "Downloaded with Mangal. https://github.com/metafates/mangal",
-		Teams:      strings.Join(c.Scanlations, ", "),
 		Manga:      "YesAndRightToLeft",
 	}
-}
-
-func getChapterDate(c *Chapter) (int, int, int) {
-	var (
-		day, month, year int
-	)
-	if !viper.GetBool(key.MetadataComicInfoXMLAddDate) {
-		return day, month, year
-
-	}
-	if c.ChapterDate != nil {
-		day = c.ChapterDate.Day()
-		month = int(c.ChapterDate.Month())
-		year = c.ChapterDate.Year()
-		return day, month, year
-	}
-
-	if viper.GetBool(key.MetadataComicInfoXMLAlternativeDate) {
-		// get current date
-		t := time.Now()
-		day = t.Day()
-		month = int(t.Month())
-		year = t.Year()
-	} else {
-		day = c.Manga.Metadata.StartDate.Day
-		month = c.Manga.Metadata.StartDate.Month
-		year = c.Manga.Metadata.StartDate.Year
-	}
-
-	return day, month, year
 }

@@ -4,13 +4,12 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/network"
-	"github.com/sergiolaverde0/mangal/util"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/network"
+	"github.com/metafates/mangal/util"
 	_ "image/gif"
 	"io"
-	"mime"
 	"net/http"
 )
 
@@ -28,10 +27,6 @@ type Page struct {
 	Contents *bytes.Buffer `json:"-"`
 	// Chapter that the page belongs to.
 	Chapter *Chapter `json:"-"`
-	// IsSplitted tell us if the page was cropped to multiple pieces
-	IsSplitted bool `json:"is_cropped" jsonschema:"description=Was this page cropped."`
-	// SplitPartIndex represent the index of the crop if the page was cropped
-	SplitPartIndex uint16 `json:"crop_part_index" jsonschema:"description=Index of the crop if the image was cropped."`
 }
 
 func (p *Page) request() (*http.Request, error) {
@@ -43,15 +38,16 @@ func (p *Page) request() (*http.Request, error) {
 
 	req.Header.Set("Referer", p.Chapter.URL)
 	req.Header.Set("User-Agent", constant.UserAgent)
-	req.Header.Set("Accept", "image/webp,image/png,image/jpeg,*/*;q=0.8")
 	return req, nil
 }
 
 // Download Page contents.
 func (p *Page) Download() error {
 	if p.URL == "" {
-		log.Warnf("Page #%d has no URL", p.Index)
-		return nil
+		if p.Contents != nil && p.Size > 0 {
+			return nil
+		}
+		return fmt.Errorf("page #%d has no URL, can't download", p.Index)
 	}
 
 	log.Tracef("Downloading page #%d (%s)", p.Index, p.URL)
@@ -81,21 +77,6 @@ func (p *Page) Download() error {
 		return err
 	}
 
-	contentType := resp.Header.Get("Content-Type")
-
-	if contentType == "" {
-		err = errors.New("http error: no content type returned")
-		log.Error(err)
-		return err
-	}
-
-	extensions, err := mime.ExtensionsByType(contentType)
-	if err != nil {
-		err = errors.New("http error: can't map contentType to extension")
-		log.Error(err)
-		return err
-	}
-
 	var (
 		buf           []byte
 		contentLength int64
@@ -117,7 +98,6 @@ func (p *Page) Download() error {
 
 	p.Contents = bytes.NewBuffer(buf)
 	p.Size = uint64(util.Max(contentLength, 0))
-	p.Extension = extensions[0]
 
 	log.Tracef("Page #%d downloaded", p.Index)
 	return nil
@@ -142,12 +122,8 @@ func (p *Page) Read(b []byte) (int, error) {
 
 // Filename generates a filename for the page.
 func (p *Page) Filename() (filename string) {
-	if p.IsSplitted {
-		filename = fmt.Sprintf("%d-%d%s", p.Index, p.SplitPartIndex, p.Extension)
-	} else {
-		filename = fmt.Sprintf("%d%s", p.Index, p.Extension)
-	}
-	filename = util.PadZero(filename, 12)
+	filename = fmt.Sprintf("%d%s", p.Index, p.Extension)
+	filename = util.PadZero(filename, 10)
 
 	return
 }

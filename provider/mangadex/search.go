@@ -2,13 +2,13 @@ package mangadex
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/source"
 	"github.com/darylhjd/mangodex"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/source"
 	"github.com/spf13/viper"
-	"log"
 	"net/url"
 	"strconv"
+	"time"
 )
 
 func (m *Mangadex) Search(query string) ([]*source.Manga, error) {
@@ -37,9 +37,12 @@ func (m *Mangadex) Search(query string) ([]*source.Manga, error) {
 	params.Set("order[followedCount]", "desc")
 	params.Set("title", query)
 
+	if delay := viper.GetInt(key.MangadexRequestDelay); delay > 0 {
+		time.Sleep(time.Duration(delay) * time.Millisecond)
+	}
+
 	mangaList, err := m.client.Manga.GetMangaList(params)
 	if err != nil {
-		log.Fatalln(err)
 		return nil, err
 	}
 

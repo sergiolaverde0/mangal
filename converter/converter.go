@@ -2,42 +2,40 @@ package converter
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/converter/none"
-	"github.com/sergiolaverde0/mangal/converter/webp"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/converter/cbz"
+	"github.com/metafates/mangal/converter/pdf"
+	"github.com/metafates/mangal/converter/plain"
+	"github.com/metafates/mangal/converter/zip"
+	"github.com/metafates/mangal/source"
 	"github.com/samber/lo"
 	"strings"
 )
 
+// Converter is the interface that all converters must implement.
 type Converter interface {
-	// Format of the converter
-	Format() (format constant.ConversionFormat)
-	// ConvertChapter Conver the chapter in the given Format
-	//  using the convertPage method. It runs the conversion concurrently for each page
-	// with a maximum number of goroutines defined by maxGoroutines. The function returns the updated chapter
-	// object after the conversion is complete.
-	ConvertChapter(chapter *source.Chapter, quality uint8, progress func(string)) (*source.Chapter, error)
+	Save(chapter *source.Chapter) (string, error)
+	SaveTemp(chapter *source.Chapter) (string, error)
 }
 
-var converters = map[constant.ConversionFormat]Converter{
-	constant.ImageFormatWebP: webp.New(),
-	constant.ImageFormatNone: none.Converter{},
+var converters = map[string]Converter{
+	constant.FormatPlain: plain.New(),
+	constant.FormatCBZ:   cbz.New(),
+	constant.FormatPDF:   pdf.New(),
+	constant.FormatZIP:   zip.New(),
 }
 
 // Available returns a list of available converters.
-func Available() []constant.ConversionFormat {
+func Available() []string {
 	return lo.Keys(converters)
 }
 
-// Get returns a packer by name.
-// If the packer is not available, an error is returned.
-func Get(name constant.ConversionFormat) (Converter, error) {
-	if packer, ok := converters[name]; ok {
-		return packer, nil
+// Get returns a converter by name.
+// If the converter is not available, an error is returned.
+func Get(name string) (Converter, error) {
+	if converter, ok := converters[name]; ok {
+		return converter, nil
 	}
 
-	return nil, fmt.Errorf("unkown converter \"%s\", available options are %s", name, strings.Join(lo.Map(Available(), func(item constant.ConversionFormat, index int) string {
-		return string(item)
-	}), ", "))
+	return nil, fmt.Errorf("unkown format \"%s\", available options are %s", name, strings.Join(Available(), ", "))
 }

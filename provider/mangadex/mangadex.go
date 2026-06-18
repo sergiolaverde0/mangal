@@ -1,8 +1,8 @@
 package mangadex
 
 import (
-	"github.com/sergiolaverde0/mangal/source"
 	"github.com/darylhjd/mangodex"
+	"github.com/metafates/mangal/source"
 )
 
 const (

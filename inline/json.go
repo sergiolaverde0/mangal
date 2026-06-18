@@ -2,9 +2,9 @@ package inline
 
 import (
 	"encoding/json"
-	"github.com/sergiolaverde0/mangal/anilist"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/anilist"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/source"
 	"github.com/spf13/viper"
 )
 
@@ -54,12 +54,11 @@ func prepareManga(manga *source.Manga, options *Options) error {
 	}
 
 	if options.ChaptersFilter.IsPresent() {
-		err := manga.Source.LoadChaptersOf(manga)
+		chapters, err := manga.Source.ChaptersOf(manga)
 		if err != nil {
 			return err
 		}
 
-		chapters := manga.Chapters
 		chapters, err = options.ChaptersFilter.MustGet()(chapters)
 		if err != nil {
 			return err
@@ -69,7 +68,7 @@ func prepareManga(manga *source.Manga, options *Options) error {
 
 		if options.PopulatePages {
 			for _, chapter := range chapters {
-				err := chapter.Source().LoadPagesOf(chapter)
+				_, err := chapter.Source().PagesOf(chapter)
 				if err != nil {
 					return err
 				}

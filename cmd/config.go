@@ -4,19 +4,19 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/sergiolaverde0/mangal/color"
+	"github.com/metafates/mangal/color"
 	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
 
-	"github.com/sergiolaverde0/mangal/config"
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/icon"
-	"github.com/sergiolaverde0/mangal/style"
-	"github.com/sergiolaverde0/mangal/where"
 	levenshtein "github.com/ka-weihe/fast-levenshtein"
+	"github.com/metafates/mangal/config"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/icon"
+	"github.com/metafates/mangal/style"
+	"github.com/metafates/mangal/where"
 	"github.com/samber/lo"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -130,7 +130,11 @@ var configSetCmd = &cobra.Command{
 		var v any
 		switch config.Default[key].Value.(type) {
 		case string:
-			v = value[0]
+			if len(value) == 0 {
+				v = ""
+			} else {
+				v = value[0]
+			}
 		case int:
 			parsedInt, err := strconv.ParseInt(value[0], 10, 64)
 			if err != nil {
@@ -202,7 +206,7 @@ var configWriteCmd = &cobra.Command{
 			force          = lo.Must(cmd.Flags().GetBool("force"))
 			configFilePath = filepath.Join(
 				where.Config(),
-				fmt.Sprintf("%s.%s", constant.Mangal, "toml"),
+				fmt.Sprintf("%s.%s", constant.Koma, "toml"),
 			)
 		)
 
@@ -237,7 +241,7 @@ var configDeleteCmd = &cobra.Command{
 			Remove(
 				filepath.Join(
 					where.Config(),
-					fmt.Sprintf("%s.%s", constant.Mangal, "toml"),
+					fmt.Sprintf("%s.%s", constant.Koma, "toml"),
 				),
 			)
 

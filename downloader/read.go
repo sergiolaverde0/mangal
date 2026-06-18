@@ -2,15 +2,15 @@ package downloader
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/history"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/open"
-	"github.com/sergiolaverde0/mangal/packer"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/style"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/converter"
+	"github.com/metafates/mangal/history"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/open"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/style"
 	"github.com/spf13/viper"
 )
 
@@ -34,7 +34,7 @@ func Read(chapter *source.Chapter, progress func(string)) error {
 	log.Infof("downloading %s for reading. Provider is %s", chapter.Name, chapter.Source().ID())
 	log.Infof("getting pages of %s", chapter.Name)
 	progress("Getting pages")
-	err := chapter.Source().LoadPagesOf(chapter)
+	pages, err := chapter.Source().PagesOf(chapter)
 	if err != nil {
 		log.Error(err)
 		return err
@@ -47,7 +47,7 @@ func Read(chapter *source.Chapter, progress func(string)) error {
 	}
 
 	log.Info("getting " + viper.GetString(key.FormatsUse) + " converter")
-	conv, err := packer.Get(viper.GetString(key.FormatsUse))
+	conv, err := converter.Get(viper.GetString(key.FormatsUse))
 	if err != nil {
 		log.Error(err)
 		return err
@@ -56,7 +56,7 @@ func Read(chapter *source.Chapter, progress func(string)) error {
 	log.Info("converting " + viper.GetString(key.FormatsUse))
 	progress(fmt.Sprintf(
 		"Converting %d pages to %s %s",
-		len(chapter.Pages),
+		len(pages),
 		style.Fg(color.Yellow)(viper.GetString(key.FormatsUse)),
 		style.Faint(chapter.SizeHuman())),
 	)
@@ -94,6 +94,8 @@ func openRead(path string, chapter *source.Chapter, progress func(string)) error
 	)
 
 	switch viper.GetString(key.FormatsUse) {
+	case constant.FormatPDF:
+		reader = viper.GetString(key.ReaderPDF)
 	case constant.FormatCBZ:
 		reader = viper.GetString(key.ReaderCBZ)
 	case constant.FormatZIP:

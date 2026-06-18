@@ -1,16 +1,16 @@
 package custom
 
 import (
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/source"
 	lua "github.com/yuin/gopher-lua"
 )
 
-func (s *luaSource) LoadPagesOf(chapter *source.Chapter) error {
+func (s *luaSource) PagesOf(chapter *source.Chapter) ([]*source.Page, error) {
 	_, err := s.call(constant.ChapterPagesFn, lua.LTTable, lua.LString(chapter.URL))
 
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	table := s.state.CheckTable(-1)
@@ -34,7 +34,5 @@ func (s *luaSource) LoadPagesOf(chapter *source.Chapter) error {
 		pages = append(pages, page)
 	})
 
-	chapter.Pages = pages
-
-	return nil
+	return pages, nil
 }

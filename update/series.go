@@ -3,8 +3,8 @@ package update
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/source"
 	"path/filepath"
 )
 

@@ -3,10 +3,10 @@ package version
 import (
 	"encoding/json"
 	"errors"
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/util"
-	"github.com/sergiolaverde0/mangal/where"
 	"github.com/metafates/gache"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/util"
+	"github.com/metafates/mangal/where"
 	"net/http"
 	"path/filepath"
 	"time"
@@ -30,7 +30,7 @@ func Latest() (version string, err error) {
 		return ver, nil
 	}
 
-	resp, err := http.Get("https://api.github.com/repos/metafates/mangal/releases/latest")
+	resp, err := http.Get("https://api.github.com/repos/JaneWoo0068/koma/releases/latest")
 	if err != nil {
 		return
 	}

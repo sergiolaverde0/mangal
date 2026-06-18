@@ -40,22 +40,16 @@ type renderer interface {
 	// events if a mouse button is pressed (i.e., drag events).
 	enableMouseCellMotion()
 
-	// disableMouseCellMotion disables Mouse Cell Motion tracking.
+	// DisableMouseCellMotion disables Mouse Cell Motion tracking.
 	disableMouseCellMotion()
 
-	// enableMouseAllMotion enables mouse click, release, wheel and motion
+	// EnableMouseAllMotion enables mouse click, release, wheel and motion
 	// events, regardless of whether a mouse button is pressed. Many modern
 	// terminals support this, but not all.
 	enableMouseAllMotion()
 
-	// disableMouseAllMotion disables All Motion mouse tracking.
+	// DisableMouseAllMotion disables All Motion mouse tracking.
 	disableMouseAllMotion()
-
-	// enableMouseSGRMode enables mouse extended mode (SGR).
-	enableMouseSGRMode()
-
-	// disableMouseSGRMode disables mouse extended mode (SGR).
-	disableMouseSGRMode()
 }
 
 // repaintMsg forces a full repaint.

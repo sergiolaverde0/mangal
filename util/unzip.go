@@ -3,7 +3,7 @@ package util
 import (
 	"archive/zip"
 	"fmt"
-	"github.com/sergiolaverde0/mangal/filesystem"
+	"github.com/metafates/mangal/filesystem"
 	"io"
 	"os"
 	"path/filepath"

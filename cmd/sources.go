@@ -2,11 +2,11 @@ package cmd
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/tui"
-	"github.com/sergiolaverde0/mangal/util"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/tui"
+	"github.com/metafates/mangal/util"
 	"github.com/spf13/viper"
 	"os"
 	"os/user"
@@ -14,11 +14,11 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/icon"
-	"github.com/sergiolaverde0/mangal/provider"
-	"github.com/sergiolaverde0/mangal/style"
-	"github.com/sergiolaverde0/mangal/where"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/icon"
+	"github.com/metafates/mangal/provider"
+	"github.com/metafates/mangal/style"
+	"github.com/metafates/mangal/where"
 	"github.com/samber/lo"
 	"github.com/spf13/cobra"
 )
@@ -127,8 +127,7 @@ var sourcesInstallCmd = &cobra.Command{
 	Long: `Browse and install custom scrapers from official GitHub repo.
 https://github.com/metafates/mangal-scrapers`,
 	Run: func(cmd *cobra.Command, args []string) {
-		_, err := tui.Run(&tui.Options{Install: true})
-		handleErr(err)
+		handleErr(tui.Run(&tui.Options{Install: true}))
 	},
 }
 

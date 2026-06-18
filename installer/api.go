@@ -3,7 +3,7 @@ package installer
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/sergiolaverde0/mangal/util"
+	"github.com/metafates/mangal/util"
 	"io"
 	"net/http"
 )

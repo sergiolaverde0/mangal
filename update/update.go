@@ -3,12 +3,12 @@ package update
 import (
 	"bytes"
 	"encoding/json"
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/packer/cbz"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/util"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/converter/cbz"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/util"
 	"os"
 	"path/filepath"
 	"strings"
@@ -43,7 +43,7 @@ func Metadata(mangaPath string) error {
 
 	manga.Chapters = make([]*source.Chapter, 0)
 	chaptersPaths := make(map[*source.Chapter]string)
-	for i, chapter := range chapters {
+	for _, chapter := range chapters {
 		// since we are trying to update ComicInfo.xml here, we do not care about any other formats other than FormatCBZ
 		if chapter.format != constant.FormatCBZ {
 			continue
@@ -60,7 +60,7 @@ func Metadata(mangaPath string) error {
 			Name:  comicInfo.Title,
 			Manga: manga,
 			URL:   comicInfo.Web,
-			Index: uint16(i + 1),
+			Index: uint16(comicInfo.Number),
 		}
 		manga.Chapters = append(manga.Chapters, chap)
 		chaptersPaths[chap] = chapter.path

@@ -2,7 +2,7 @@ package history
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/source"
 )
 
 type SavedChapter struct {

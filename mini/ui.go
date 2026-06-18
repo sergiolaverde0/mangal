@@ -2,8 +2,8 @@ package mini
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/style"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/style"
 	"github.com/samber/lo"
 	"os"
 	"strconv"

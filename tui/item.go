@@ -2,13 +2,13 @@ package tui
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/anilist"
-	"github.com/sergiolaverde0/mangal/history"
-	"github.com/sergiolaverde0/mangal/icon"
-	"github.com/sergiolaverde0/mangal/installer"
-	"github.com/sergiolaverde0/mangal/provider"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/style"
+	"github.com/metafates/mangal/anilist"
+	"github.com/metafates/mangal/history"
+	"github.com/metafates/mangal/icon"
+	"github.com/metafates/mangal/installer"
+	"github.com/metafates/mangal/provider"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/style"
 	"strings"
 )
 
@@ -45,10 +45,6 @@ func (t *listItem) Title() (title string) {
 			sb.WriteString(style.Faint(e.Volume))
 		}
 
-		if e.ChapterDate != nil {
-			sb.WriteString(style.Faint(fmt.Sprintf(" [%s]", e.ChapterDate.Format("2006-01-02"))))
-		}
-
 		if e.IsDownloaded() {
 			sb.WriteString(" ")
 			sb.WriteString(icon.Get(icon.Downloaded))
@@ -70,14 +66,7 @@ func (t *listItem) Title() (title string) {
 func (t *listItem) Description() (description string) {
 	switch e := t.internal.(type) {
 	case *source.Chapter:
-		var sb = strings.Builder{}
-		if len(e.Scanlations) != 0 {
-			sb.WriteString(style.Italic(strings.Join(e.Scanlations, ", ")))
-			sb.WriteString(": ")
-		}
-		sb.WriteString(e.URL)
-
-		description = sb.String()
+		description = e.URL
 	case *source.Manga:
 		description = e.URL
 	case *installer.Scraper:

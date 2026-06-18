@@ -50,7 +50,7 @@ func (t TaskEither[R]) ToTask(fallback R) Task[R] {
 	})
 }
 
-// ToEither converts TaskEither to Either.
+// ToTask converts TaskEither to Task
 func (t TaskEither[R]) ToEither() Either[error, R] {
 	return t.Run().Either()
 }

@@ -2,7 +2,7 @@ package open
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/constant"
+	"github.com/metafates/mangal/constant"
 	"os"
 	"os/exec"
 	"path/filepath"

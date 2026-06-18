@@ -1,27 +1,26 @@
 package custom
 
 import (
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/source"
 	lua "github.com/yuin/gopher-lua"
-	"golang.org/x/exp/slices"
 	"strconv"
 )
 
-func (s *luaSource) LoadChaptersOf(manga *source.Manga) error {
+func (s *luaSource) ChaptersOf(manga *source.Manga) ([]*source.Chapter, error) {
 	if chapters := s.cache.chapters.Get(manga.URL); chapters.IsPresent() {
 		c := chapters.MustGet()
 		for _, chapter := range c {
 			chapter.Manga = manga
 		}
 
-		return nil
+		return c, nil
 	}
 
 	_, err := s.call(constant.MangaChaptersFn, lua.LTTable, lua.LString(manga.URL))
 
 	if err != nil {
-		return err
+		return nil, err
 	}
 
 	table := s.state.CheckTable(-1)
@@ -49,15 +48,7 @@ func (s *luaSource) LoadChaptersOf(manga *source.Manga) error {
 
 		chapters = append(chapters, chapter)
 	})
-	slices.SortFunc(chapters, func(a, b *source.Chapter) int {
-		return int(b.Number - a.Number)
-	})
-
-	for i, chapter := range chapters {
-		chapter.Index = uint16(i + 1)
-	}
 
 	_ = s.cache.chapters.Set(manga.URL, chapters)
-	manga.Chapters = chapters
-	return nil
+	return chapters, nil
 }

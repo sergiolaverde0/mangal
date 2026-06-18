@@ -28,9 +28,14 @@ func (n *Node) SelectAttr(name string) string {
 		}
 		return ""
 	}
-	xmlName := newXMLName(name)
+	var local, space string
+	local = name
+	if i := strings.Index(name, ":"); i > 0 {
+		space = name[:i]
+		local = name[i+1:]
+	}
 	for _, attr := range n.Attr {
-		if attr.Name == xmlName {
+		if attr.Name.Local == local && attr.Name.Space == space {
 			return attr.Value
 		}
 	}
@@ -156,7 +161,7 @@ func (x *NodeNavigator) NodeType() xpath.NodeType {
 	switch x.curr.Type {
 	case CommentNode:
 		return xpath.CommentNode
-	case TextNode, CharDataNode, NotationNode:
+	case TextNode, CharDataNode:
 		return xpath.TextNode
 	case DeclarationNode, DocumentNode:
 		return xpath.RootNode

@@ -1,17 +1,12 @@
 package mangapill
 
 import (
-	"github.com/sergiolaverde0/mangal/provider/generic"
-	"github.com/sergiolaverde0/mangal/util"
+	"github.com/metafates/mangal/provider/generic"
 	. "github.com/smartystreets/goconvey/convey"
 	"testing"
 )
 
-func TestMangapill(t *testing.T) {
-	if util.SkipCI(t) {
-		return
-	}
-
+func TestManganelo(t *testing.T) {
 	Convey("Given a mangapill instance", t, func() {
 		mangapill := generic.New(Config)
 		Convey("When searching for a manga", func() {
@@ -30,8 +25,7 @@ func TestMangapill(t *testing.T) {
 					})
 
 					Convey("When gettings chapters for the first manga", func() {
-						err := mangapill.LoadChaptersOf(mangas[0])
-						chapters := mangas[0].Chapters
+						chapters, err := mangapill.ChaptersOf(mangas[0])
 						Convey("Then the error should be nil", func() {
 							So(err, ShouldBeNil)
 
@@ -47,8 +41,7 @@ func TestMangapill(t *testing.T) {
 								})
 
 								Convey("When getting pages for the first chapter", func() {
-									err := mangapill.LoadPagesOf(chapters[0])
-									pages := chapters[0].Pages
+									pages, err := mangapill.PagesOf(chapters[0])
 									Convey("Then the error should be nil", func() {
 										So(err, ShouldBeNil)
 

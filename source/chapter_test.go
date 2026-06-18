@@ -2,10 +2,10 @@ package source
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/util"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/util"
 	. "github.com/smartystreets/goconvey/convey"
 	"github.com/spf13/viper"
 	"testing"
@@ -13,7 +13,7 @@ import (
 
 func init() {
 	filesystem.SetMemMapFs()
-	viper.Set(key.FormatsUse, constant.FormatCBZ)
+	viper.Set(key.FormatsUse, constant.FormatPDF)
 }
 
 var testChapter = Chapter{
@@ -35,7 +35,7 @@ func TestChapter_Filename(t *testing.T) {
 				filename := testChapter.Filename()
 
 				Convey("It should match the given template", func() {
-					So(filename, ShouldEqual, util.SanitizeFilename(fmt.Sprintf("&%d! %s// %s 28922@ %s.cbz", testChapter.Index, testChapter.Name, testChapter.Volume, testChapter.Manga.Name)))
+					So(filename, ShouldEqual, util.SanitizeFilename(fmt.Sprintf("&%d! %s// %s 28922@ %s.pdf", testChapter.Index, testChapter.Name, testChapter.Volume, testChapter.Manga.Name)))
 				})
 			})
 		})

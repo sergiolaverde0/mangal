@@ -1,8 +1,8 @@
 package query
 
 import (
-	"github.com/sergiolaverde0/mangal/key"
 	"github.com/lithammer/fuzzysearch/fuzzy"
+	"github.com/metafates/mangal/key"
 	"github.com/samber/lo"
 	"github.com/samber/mo"
 	"github.com/spf13/viper"
@@ -35,8 +35,9 @@ func SuggestMany(query string) []string {
 				records = append(records, record)
 			}
 		}
-		slices.SortFunc(records, func(a, b *queryRecord) int {
-			return a.Rank - b.Rank
+
+		slices.SortFunc(records, func(a, b *queryRecord) bool {
+			return a.Rank > b.Rank
 		})
 
 		suggestionCache[query] = records

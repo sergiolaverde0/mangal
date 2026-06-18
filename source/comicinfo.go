@@ -10,7 +10,7 @@ type ComicInfo struct {
 	// General
 	Title      string `xml:"Title,omitempty"`
 	Series     string `xml:"Series,omitempty"`
-	Number     string `xml:"Number,omitempty"`
+	Number     int    `xml:"Number,omitempty"`
 	Web        string `xml:"Web,omitempty"`
 	Genre      string `xml:"Genre,omitempty"`
 	PageCount  int    `xml:"PageCount,omitempty"`
@@ -27,5 +27,4 @@ type ComicInfo struct {
 	Tags       string `xml:"Tags,omitempty"`
 	Notes      string `xml:"Notes,omitempty"`
 	Manga      string `xml:"Manga,omitempty"`
-	Teams      string `xml:"Teams,omitempty"`
 }

@@ -4,9 +4,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"github.com/sergiolaverde0/mangal/anilist"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/anilist"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/source"
 	"net/http"
 	"strconv"
 )

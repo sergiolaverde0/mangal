@@ -2,21 +2,21 @@ package tui
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/anilist"
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/history"
-	"github.com/sergiolaverde0/mangal/installer"
-	key2 "github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/open"
-	"github.com/sergiolaverde0/mangal/provider"
-	"github.com/sergiolaverde0/mangal/query"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/style"
-	"github.com/sergiolaverde0/mangal/util"
 	"github.com/charmbracelet/bubbles/key"
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbles/progress"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/metafates/mangal/anilist"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/history"
+	"github.com/metafates/mangal/installer"
+	key2 "github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/open"
+	"github.com/metafates/mangal/provider"
+	"github.com/metafates/mangal/query"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/style"
+	"github.com/metafates/mangal/util"
 	"github.com/samber/lo"
 	"github.com/samber/mo"
 	"github.com/spf13/viper"
@@ -35,6 +35,7 @@ func (b *statefulBubble) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		switch {
 		case key.Matches(msg, b.keymap.forceQuit):
+			b.closeSources()
 			return b, tea.Quit
 		case key.Matches(msg, b.keymap.back):
 			onListBack := func(l *list.Model) tea.Cmd {
@@ -568,14 +569,19 @@ func (b *statefulBubble) updateChapters(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case key.Matches(msg, b.keymap.confirm):
 			if len(b.selectedChapters) != 0 {
 				b.newState(confirmState)
-			} else if viper.GetBool(key2.TUIReadOnEnter) {
+			} else {
 				if b.chaptersC.SelectedItem() == nil {
 					break
 				}
-
 				chapter := b.chaptersC.SelectedItem().(*listItem).internal.(*source.Chapter)
-				b.newState(readState)
-				return b, tea.Batch(b.readChapter(chapter), b.waitForChapterRead(), b.startLoading())
+
+				if viper.GetBool(key2.TUIReadOnEnter) {
+					b.newState(readState)
+					return b, tea.Batch(b.readChapter(chapter), b.waitForChapterRead(), b.startLoading())
+				} else {
+					b.selectedChapters[chapter] = struct{}{}
+					b.newState(confirmState)
+				}
 			}
 		}
 	}
@@ -631,11 +637,12 @@ func (b *statefulBubble) updateConfirm(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		switch {
 		case key.Matches(msg, b.keymap.quit):
+			b.closeSources()
 			return b, tea.Quit
 		case key.Matches(msg, b.keymap.confirm):
 			chapters := lo.Keys(b.selectedChapters)
-			slices.SortFunc(chapters, func(a, b *source.Chapter) int {
-				return int(a.Index - b.Index)
+			slices.SortFunc(chapters, func(a, b *source.Chapter) bool {
+				return a.Index > b.Index
 			})
 
 			for _, chapter := range chapters {
@@ -700,6 +707,7 @@ func (b *statefulBubble) updateDownloadDone(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		switch {
 		case key.Matches(msg, b.keymap.quit):
+			b.closeSources()
 			return b, tea.Quit
 		case key.Matches(msg, b.keymap.openFolder):
 			err := open.StartWith(
@@ -736,6 +744,7 @@ func (b *statefulBubble) updateError(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyMsg:
 		switch {
 		case key.Matches(msg, b.keymap.quit):
+			b.closeSources()
 			return b, tea.Quit
 		}
 	}

@@ -2,19 +2,19 @@ package cmd
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/icon"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/packer"
-	"github.com/sergiolaverde0/mangal/provider"
-	"github.com/sergiolaverde0/mangal/style"
-	"github.com/sergiolaverde0/mangal/tui"
-	"github.com/sergiolaverde0/mangal/util"
-	"github.com/sergiolaverde0/mangal/version"
-	"github.com/sergiolaverde0/mangal/where"
 	cc "github.com/ivanpirog/coloredcobra"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/constant"
+	"github.com/metafates/mangal/converter"
+	"github.com/metafates/mangal/icon"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/provider"
+	"github.com/metafates/mangal/style"
+	"github.com/metafates/mangal/tui"
+	"github.com/metafates/mangal/util"
+	"github.com/metafates/mangal/version"
+	"github.com/metafates/mangal/where"
 	"github.com/samber/lo"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -27,7 +27,7 @@ func init() {
 
 	rootCmd.PersistentFlags().StringP("format", "F", "", "output format")
 	lo.Must0(rootCmd.RegisterFlagCompletionFunc("format", func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
-		return packer.Available(), cobra.ShellCompDirectiveDefault
+		return converter.Available(), cobra.ShellCompDirectiveDefault
 	}))
 	lo.Must0(viper.BindPFlag(key.FormatsUse, rootCmd.PersistentFlags().Lookup("format")))
 
@@ -72,12 +72,12 @@ func init() {
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
-	Use:   constant.Mangal,
+	Use:   constant.Koma,
 	Short: "The ultimate manga downloader",
 	Long: constant.AsciiArtLogo + "\n" +
 		style.New().Italic(true).Foreground(color.Red).Render("    - The ultimate cli manga downloader"),
 	PreRun: func(cmd *cobra.Command, args []string) {
-		if _, err := packer.Get(viper.GetString(key.FormatsUse)); err != nil {
+		if _, err := converter.Get(viper.GetString(key.FormatsUse)); err != nil {
 			handleErr(err)
 		}
 	},
@@ -90,33 +90,35 @@ var rootCmd = &cobra.Command{
 		options := tui.Options{
 			Continue: lo.Must(cmd.Flags().GetBool("continue")),
 		}
-		_, err := tui.Run(&options)
-		handleErr(err)
+		handleErr(tui.Run(&options))
 	},
 }
 
 // Execute adds all child commands to the root command and sets flags appropriately.
-func Execute() error {
+func Execute() {
 	if viper.GetBool(key.CliColored) {
 		// colored cobra injection
 		cc.Init(&cc.Config{
 			RootCmd:       rootCmd,
-			Headings:      cc.Cyan + cc.Bold + cc.Underline,
-			Commands:      cc.Yellow + cc.Bold,
+			Headings:      cc.HiCyan + cc.Bold + cc.Underline,
+			Commands:      cc.HiYellow + cc.Bold,
 			Example:       cc.Italic,
-			ExecName:      cc.Green + cc.Bold,
-			Flags:         cc.Green + cc.Bold,
-			FlagsDataType: cc.Italic + cc.Blue,
+			ExecName:      cc.Bold,
+			Flags:         cc.Bold,
+			FlagsDataType: cc.Italic + cc.HiBlue,
 		})
 	}
 
-	return rootCmd.Execute()
+	if err := rootCmd.Execute(); err != nil {
+		fmt.Println(err)
+		os.Exit(1)
+	}
 }
 
 func handleErr(err error) {
 	if err != nil {
 		log.Error(err)
 		_, _ = fmt.Fprintf(os.Stderr, "%s %s\n", icon.Get(icon.Fail), strings.Trim(err.Error(), " \n"))
-		util.Exit(1)
+		os.Exit(1)
 	}
 }

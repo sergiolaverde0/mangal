@@ -33,13 +33,11 @@ func LevenshteinDistance(s, t string) int {
 	return column[len(r1)]
 }
 
-func min2(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
-
 func min(a, b, c int) int {
-	return min2(min2(a, b), c)
+	if a < b && a < c {
+		return a
+	} else if b < c {
+		return b
+	}
+	return c
 }

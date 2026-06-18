@@ -34,7 +34,7 @@ func newSuite(situation string, failureMode FailureMode, stackMode StackMode, f 
 	return ret
 }
 
-func discover(items []any) *suite {
+func discover(items []interface{}) *suite {
 	name, items := parseName(items)
 	test, items := parseGoTest(items)
 	failure, items := parseFailureMode(items)
@@ -48,38 +48,38 @@ func discover(items []any) *suite {
 
 	return newSuite(name, failure, stack, action, test, specifier)
 }
-func item(items []any) any {
+func item(items []interface{}) interface{} {
 	if len(items) == 0 {
 		conveyPanic(parseError)
 	}
 	return items[0]
 }
-func parseName(items []any) (string, []any) {
+func parseName(items []interface{}) (string, []interface{}) {
 	if name, parsed := item(items).(string); parsed {
 		return name, items[1:]
 	}
 	conveyPanic(parseError)
 	panic("never get here")
 }
-func parseGoTest(items []any) (t, []any) {
+func parseGoTest(items []interface{}) (t, []interface{}) {
 	if test, parsed := item(items).(t); parsed {
 		return test, items[1:]
 	}
 	return nil, items
 }
-func parseFailureMode(items []any) (FailureMode, []any) {
+func parseFailureMode(items []interface{}) (FailureMode, []interface{}) {
 	if mode, parsed := item(items).(FailureMode); parsed {
 		return mode, items[1:]
 	}
 	return FailureInherits, items
 }
-func parseStackMode(items []any) (StackMode, []any) {
+func parseStackMode(items []interface{}) (StackMode, []interface{}) {
 	if mode, parsed := item(items).(StackMode); parsed {
 		return mode, items[1:]
 	}
 	return StackInherits, items
 }
-func parseAction(items []any) (func(C), []any) {
+func parseAction(items []interface{}) (func(C), []interface{}) {
 	switch x := item(items).(type) {
 	case nil:
 		return nil, items[1:]
@@ -91,7 +91,7 @@ func parseAction(items []any) (func(C), []any) {
 	conveyPanic(parseError)
 	panic("never get here")
 }
-func parseSpecifier(items []any) (actionSpecifier, []any) {
+func parseSpecifier(items []interface{}) (actionSpecifier, []interface{}) {
 	if len(items) == 0 {
 		return noSpecifier, items
 	}

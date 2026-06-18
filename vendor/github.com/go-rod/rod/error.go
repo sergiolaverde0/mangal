@@ -8,186 +8,176 @@ import (
 	"github.com/go-rod/rod/lib/utils"
 )
 
-// TryError error.
-type TryError struct {
+// ErrTry error
+type ErrTry struct {
 	Value interface{}
 	Stack string
 }
 
-func (e *TryError) Error() string {
+func (e *ErrTry) Error() string {
 	return fmt.Sprintf("error value: %#v\n%s", e.Value, e.Stack)
 }
 
-// Is interface.
-func (e *TryError) Is(err error) bool { _, ok := err.(*TryError); return ok }
+// Is interface
+func (e *ErrTry) Is(err error) bool { _, ok := err.(*ErrTry); return ok }
 
-// Unwrap stdlib interface.
-func (e *TryError) Unwrap() error {
+// Unwrap stdlib interface
+func (e *ErrTry) Unwrap() error {
 	if err, ok := e.Value.(error); ok {
 		return err
 	}
 	return fmt.Errorf("%v", e.Value)
 }
 
-// ExpectElementError error.
-type ExpectElementError struct {
+// ErrExpectElement error
+type ErrExpectElement struct {
 	*proto.RuntimeRemoteObject
 }
 
-func (e *ExpectElementError) Error() string {
+func (e *ErrExpectElement) Error() string {
 	return fmt.Sprintf("expect js to return an element, but got: %s", utils.MustToJSON(e))
 }
 
-// Is interface.
-func (e *ExpectElementError) Is(err error) bool { _, ok := err.(*ExpectElementError); return ok }
+// Is interface
+func (e *ErrExpectElement) Is(err error) bool { _, ok := err.(*ErrExpectElement); return ok }
 
-// ExpectElementsError error.
-type ExpectElementsError struct {
+// ErrExpectElements error
+type ErrExpectElements struct {
 	*proto.RuntimeRemoteObject
 }
 
-func (e *ExpectElementsError) Error() string {
+func (e *ErrExpectElements) Error() string {
 	return fmt.Sprintf("expect js to return an array of elements, but got: %s", utils.MustToJSON(e))
 }
 
-// Is interface.
-func (e *ExpectElementsError) Is(err error) bool { _, ok := err.(*ExpectElementsError); return ok }
+// Is interface
+func (e *ErrExpectElements) Is(err error) bool { _, ok := err.(*ErrExpectElements); return ok }
 
-// ElementNotFoundError error.
-type ElementNotFoundError struct{}
+// ErrElementNotFound error
+type ErrElementNotFound struct {
+}
 
-func (e *ElementNotFoundError) Error() string {
+func (e *ErrElementNotFound) Error() string {
 	return "cannot find element"
 }
 
-// NotFoundSleeper returns ErrElementNotFound on the first call.
+// NotFoundSleeper returns ErrElementNotFound on the first call
 func NotFoundSleeper() utils.Sleeper {
 	return func(context.Context) error {
-		return &ElementNotFoundError{}
+		return &ErrElementNotFound{}
 	}
 }
 
-// ObjectNotFoundError error.
-type ObjectNotFoundError struct {
+// ErrObjectNotFound error
+type ErrObjectNotFound struct {
 	*proto.RuntimeRemoteObject
 }
 
-func (e *ObjectNotFoundError) Error() string {
+func (e *ErrObjectNotFound) Error() string {
 	return fmt.Sprintf("cannot find object: %s", utils.MustToJSON(e))
 }
 
-// Is interface.
-func (e *ObjectNotFoundError) Is(err error) bool { _, ok := err.(*ObjectNotFoundError); return ok }
+// Is interface
+func (e *ErrObjectNotFound) Is(err error) bool { _, ok := err.(*ErrObjectNotFound); return ok }
 
-// EvalError error.
-type EvalError struct {
+// ErrEval error
+type ErrEval struct {
 	*proto.RuntimeExceptionDetails
 }
 
-func (e *EvalError) Error() string {
+func (e *ErrEval) Error() string {
 	exp := e.Exception
 	return fmt.Sprintf("eval js error: %s %s", exp.Description, exp.Value)
 }
 
-// Is interface.
-func (e *EvalError) Is(err error) bool { _, ok := err.(*EvalError); return ok }
+// Is interface
+func (e *ErrEval) Is(err error) bool { _, ok := err.(*ErrEval); return ok }
 
-// NavigationError error.
-type NavigationError struct {
+// ErrNavigation error
+type ErrNavigation struct {
 	Reason string
 }
 
-func (e *NavigationError) Error() string {
+func (e *ErrNavigation) Error() string {
 	return "navigation failed: " + e.Reason
 }
 
-// Is interface.
-func (e *NavigationError) Is(err error) bool { _, ok := err.(*NavigationError); return ok }
+// Is interface
+func (e *ErrNavigation) Is(err error) bool { _, ok := err.(*ErrNavigation); return ok }
 
-// PageCloseCanceledError error.
-type PageCloseCanceledError struct{}
+// ErrPageCloseCanceled error
+type ErrPageCloseCanceled struct {
+}
 
-func (e *PageCloseCanceledError) Error() string {
+func (e *ErrPageCloseCanceled) Error() string {
 	return "page close canceled"
 }
 
-// NotInteractableError error. Check the doc of Element.Interactable for details.
-type NotInteractableError struct{}
+// ErrNotInteractable error. Check the doc of Element.Interactable for details.
+type ErrNotInteractable struct{}
 
-func (e *NotInteractableError) Error() string {
+func (e *ErrNotInteractable) Error() string {
 	return "element is not cursor interactable"
 }
 
-// InvisibleShapeError error.
-type InvisibleShapeError struct {
+// ErrInvisibleShape error.
+type ErrInvisibleShape struct {
 	*Element
 }
 
 // Error ...
-func (e *InvisibleShapeError) Error() string {
+func (e *ErrInvisibleShape) Error() string {
 	return fmt.Sprintf("element has no visible shape or outside the viewport: %s", e.String())
 }
 
-// Is interface.
-func (e *InvisibleShapeError) Is(err error) bool { _, ok := err.(*InvisibleShapeError); return ok }
+// Is interface
+func (e *ErrInvisibleShape) Is(err error) bool { _, ok := err.(*ErrInvisibleShape); return ok }
 
 // Unwrap ...
-func (e *InvisibleShapeError) Unwrap() error {
-	return &NotInteractableError{}
+func (e *ErrInvisibleShape) Unwrap() error {
+	return &ErrNotInteractable{}
 }
 
-// CoveredError error.
-type CoveredError struct {
+// ErrCovered error.
+type ErrCovered struct {
 	*Element
 }
 
 // Error ...
-func (e *CoveredError) Error() string {
+func (e *ErrCovered) Error() string {
 	return fmt.Sprintf("element covered by: %s", e.String())
 }
 
 // Unwrap ...
-func (e *CoveredError) Unwrap() error {
-	return &NotInteractableError{}
+func (e *ErrCovered) Unwrap() error {
+	return &ErrNotInteractable{}
 }
 
-// Is interface.
-func (e *CoveredError) Is(err error) bool { _, ok := err.(*CoveredError); return ok }
+// Is interface
+func (e *ErrCovered) Is(err error) bool { _, ok := err.(*ErrCovered); return ok }
 
-// NoPointerEventsError error.
-type NoPointerEventsError struct {
+// ErrNoPointerEvents error.
+type ErrNoPointerEvents struct {
 	*Element
 }
 
 // Error ...
-func (e *NoPointerEventsError) Error() string {
+func (e *ErrNoPointerEvents) Error() string {
 	return fmt.Sprintf("element's pointer-events is none: %s", e.String())
 }
 
 // Unwrap ...
-func (e *NoPointerEventsError) Unwrap() error {
-	return &NotInteractableError{}
+func (e *ErrNoPointerEvents) Unwrap() error {
+	return &ErrNotInteractable{}
 }
 
-// Is interface.
-func (e *NoPointerEventsError) Is(err error) bool { _, ok := err.(*NoPointerEventsError); return ok }
+// Is interface
+func (e *ErrNoPointerEvents) Is(err error) bool { _, ok := err.(*ErrNoPointerEvents); return ok }
 
-// PageNotFoundError error.
-type PageNotFoundError struct{}
+// ErrPageNotFound error
+type ErrPageNotFound struct {
+}
 
-func (e *PageNotFoundError) Error() string {
+func (e *ErrPageNotFound) Error() string {
 	return "cannot find page"
 }
-
-// NoShadowRootError error.
-type NoShadowRootError struct {
-	*Element
-}
-
-// Error ...
-func (e *NoShadowRootError) Error() string {
-	return fmt.Sprintf("element has no shadow root: %s", e.String())
-}
-
-// Is interface.
-func (e *NoShadowRootError) Is(err error) bool { _, ok := err.(*NoShadowRootError); return ok }

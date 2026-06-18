@@ -2,10 +2,9 @@ package mangadex
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/source"
 	"github.com/darylhjd/mangodex"
-	"github.com/samber/lo"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/source"
 	"github.com/spf13/viper"
 	"golang.org/x/exp/slices"
 	"net/url"
@@ -13,16 +12,7 @@ import (
 	"time"
 )
 
-func (m *Mangadex) LoadChaptersOf(manga *source.Manga) error {
-	if cached, ok := m.cache.chapters.Get(manga.URL).Get(); ok {
-		for _, chapter := range cached {
-			chapter.Manga = manga
-		}
-
-		return nil
-	}
-	avoidDuplicatedChapters := viper.GetBool(key.MangadexAvoidDuplicateChapters)
-
+func (m *Mangadex) ChaptersOf(manga *source.Manga) ([]*source.Chapter, error) {
 	params := url.Values{}
 	params.Set("limit", strconv.Itoa(500))
 	ratings := []string{mangodex.Safe, mangodex.Suggestive}
@@ -39,21 +29,31 @@ func (m *Mangadex) LoadChaptersOf(manga *source.Manga) error {
 	params.Add("includes[]", mangodex.ScanlationGroupRel)
 	params.Set("order[chapter]", "asc")
 
+	type chapterCandidate struct {
+		chapter mangodex.Chapter
+		volume  string
+	}
+
 	var (
-		chapters   []*source.Chapter
+		candidates []chapterCandidate
 		currOffset = 0
 	)
 
 	language := viper.GetString(key.MangadexLanguage)
 
-	var chapterIndex uint16 = 1
-	chapterSet := make(map[float32]bool)
-
+	firstRequest := true
 	for {
+		if !firstRequest {
+			if delay := viper.GetInt(key.MangadexRequestDelay); delay > 0 {
+				time.Sleep(time.Duration(delay) * time.Millisecond)
+			}
+		}
+		firstRequest = false
+
 		params.Set("offset", strconv.Itoa(currOffset))
 		list, err := m.client.Chapter.GetMangaChapters(manga.ID, params)
 		if err != nil {
-			return err
+			return nil, err
 		}
 
 		for _, chapter := range list.Data {
@@ -64,53 +64,15 @@ func (m *Mangadex) LoadChaptersOf(manga *source.Manga) error {
 
 			// skip chapters that are not in the current language
 			if language != "any" && chapter.Attributes.TranslatedLanguage != language {
-				currOffset += 500
 				continue
 			}
-
-			number, err := strconv.ParseFloat(chapter.GetChapterNum(), 32)
-			if err != nil {
-				number = 0
-			}
-			chapterNumber := float32(number)
-
-			if avoidDuplicatedChapters && chapterSet[chapterNumber] {
-				continue
-			}
-			name := chapter.GetTitle()
-			if name == "" {
-				name = fmt.Sprintf("Chapter %s", chapter.GetChapterNum())
-			} else {
-				name = fmt.Sprintf("Chapter %s - %s", chapter.GetChapterNum(), name)
-			}
-
-			parsedCreatedDate, _ := time.Parse("2006-01-02T15:04:05-07:00", chapter.Attributes.PublishAt)
 
 			var volume string
 			if chapter.Attributes.Volume != nil {
 				volume = fmt.Sprintf("Vol.%s", *chapter.Attributes.Volume)
 			}
 
-			scanlations := lo.Filter(chapter.Relationships, func(item mangodex.Relationship, index int) bool {
-				return item.Type == mangodex.ScanlationGroupRel
-			})
-			scanlationNames := lo.Map(scanlations, func(item mangodex.Relationship, index int) string {
-				return item.Attributes.(*mangodex.ScanlationGroupAttributes).Name
-			})
-
-			chapters = append(chapters, &source.Chapter{
-				Name:        name,
-				Index:       chapterIndex,
-				Number:      chapterNumber,
-				Scanlations: scanlationNames,
-				ID:          chapter.ID,
-				URL:         fmt.Sprintf("https://mangadex.org/chapter/%s", chapter.ID),
-				Manga:       manga,
-				Volume:      volume,
-				ChapterDate: &parsedCreatedDate,
-			})
-			chapterIndex++
-			chapterSet[chapterNumber] = true
+			candidates = append(candidates, chapterCandidate{chapter: chapter, volume: volume})
 		}
 		currOffset += 500
 		if currOffset >= list.Total {
@@ -118,11 +80,72 @@ func (m *Mangadex) LoadChaptersOf(manga *source.Manga) error {
 		}
 	}
 
-	slices.SortFunc(chapters, func(a, b *source.Chapter) int {
-		return int(b.Index - a.Index)
+	// Deduplicate chapters from different scanlation groups (#162).
+	// When multiple groups translate the same chapter, prefer the official group.
+	seen := make(map[string]int) // dedupKey -> index in deduplicated slice
+	var deduplicated []chapterCandidate
+
+	for _, c := range candidates {
+		dedupKey := c.volume + "|" + c.chapter.GetChapterNum()
+
+		if idx, exists := seen[dedupKey]; exists {
+			// Replace the existing entry only if this one is from an official group
+			if isOfficialChapter(c.chapter) && !isOfficialChapter(deduplicated[idx].chapter) {
+				deduplicated[idx] = c
+			}
+		} else {
+			seen[dedupKey] = len(deduplicated)
+			deduplicated = append(deduplicated, c)
+		}
+	}
+
+	// Build the final chapter list from deduplicated candidates.
+	chapters := make([]*source.Chapter, 0, len(deduplicated))
+	for i, c := range deduplicated {
+		name := c.chapter.GetTitle()
+		if name == "" {
+			name = fmt.Sprintf("Chapter %s", c.chapter.GetChapterNum())
+		} else {
+			name = fmt.Sprintf("Chapter %s - %s", c.chapter.GetChapterNum(), name)
+		}
+
+		chapter := &source.Chapter{
+			Name:   name,
+			Index:  uint16(i),
+			ID:     c.chapter.ID,
+			URL:    fmt.Sprintf("https://mangadex.org/chapter/%s", c.chapter.ID),
+			Manga:  manga,
+			Volume: c.volume,
+		}
+
+		// Parse the chapter publish date from MangaDex if available.
+		if t, err := time.Parse(time.RFC3339, c.chapter.Attributes.PublishAt); err == nil {
+			chapter.PublishDate = source.NewDate(t.Year(), int(t.Month()), t.Day())
+		}
+
+		chapters = append(chapters, chapter)
+	}
+
+	slices.SortFunc(chapters, func(a, b *source.Chapter) bool {
+		return a.Index < b.Index
 	})
 
 	manga.Chapters = chapters
-	_ = m.cache.chapters.Set(manga.URL, chapters)
-	return nil
+	return chapters, nil
+}
+
+// isOfficialChapter returns true if any scanlation group relationship
+// on the chapter has Official set to true.
+func isOfficialChapter(chapter mangodex.Chapter) bool {
+	for _, rel := range chapter.Relationships {
+		if rel.Type != mangodex.ScanlationGroupRel {
+			continue
+		}
+		if attrs, ok := rel.Attributes.(*mangodex.ScanlationGroupAttributes); ok && attrs != nil {
+			if attrs.Official {
+				return true
+			}
+		}
+	}
+	return false
 }

@@ -2,9 +2,9 @@ package anilist
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/util"
 	levenshtein "github.com/ka-weihe/fast-levenshtein"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/util"
 	"github.com/samber/lo"
 	"strings"
 )

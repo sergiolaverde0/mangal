@@ -3,17 +3,14 @@ package downloader
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/sergiolaverde0/mangal/color"
-	"github.com/sergiolaverde0/mangal/constant"
-	"github.com/sergiolaverde0/mangal/converter"
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/history"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/packer"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/style"
-	"github.com/samber/lo"
+	"github.com/metafates/mangal/color"
+	"github.com/metafates/mangal/converter"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/history"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/style"
 	"github.com/spf13/viper"
 	"os"
 	"path/filepath"
@@ -43,12 +40,12 @@ func Download(chapter *source.Chapter, progress func(string)) (string, error) {
 	}
 
 	progress("Getting pages")
-	err = chapter.Source().LoadPagesOf(chapter)
+	pages, err := chapter.Source().PagesOf(chapter)
 	if err != nil {
 		log.Error(err)
 		return "", err
 	}
-	log.Info("found " + fmt.Sprintf("%d", len(chapter.Pages)) + " pages")
+	log.Info("found " + fmt.Sprintf("%d", len(pages)) + " pages")
 
 	err = chapter.DownloadPages(false, progress)
 	if err != nil {
@@ -90,42 +87,21 @@ func Download(chapter *source.Chapter, progress func(string)) (string, error) {
 		}
 	}
 
-	pack, err := packer.Get(viper.GetString(key.FormatsUse))
+	log.Info("getting " + viper.GetString(key.FormatsUse) + " converter")
+	progress(fmt.Sprintf(
+		"Converting %d pages to %s %s",
+		len(pages),
+		style.Fg(color.Yellow)(viper.GetString(key.FormatsUse)),
+		style.Faint(chapter.SizeHuman())),
+	)
+	conv, err := converter.Get(viper.GetString(key.FormatsUse))
 	if err != nil {
 		log.Error(err)
 		return "", err
 	}
 
-	conversionFormat := constant.ConversionFormat(viper.GetString(key.ImageConversion))
-	if conversionFormat != constant.ImageFormatUnknown && conversionFormat != constant.ImageFormatNone && lo.Contains(pack.SupportedConversion(), conversionFormat) {
-		log.Info("getting " + conversionFormat + " converter")
-		progress(fmt.Sprintf(
-			"Converting %d pages to %s",
-			len(chapter.Pages),
-			style.Fg(color.Yellow)(string(conversionFormat))),
-		)
-		conv, err := converter.Get(conversionFormat)
-		if err != nil {
-			log.Error(err)
-			return "", err
-		}
-		chapter, err = conv.ConvertChapter(chapter, uint8(viper.GetUint(key.ImageConversionQuality)), progress)
-		if err != nil {
-			log.Error(err)
-			return "", err
-		}
-	}
-
-	log.Info("getting " + viper.GetString(key.FormatsUse) + " packer")
-	progress(fmt.Sprintf(
-		"Packing %d pages to %s %s",
-		len(chapter.Pages),
-		style.Fg(color.Yellow)(viper.GetString(key.FormatsUse)),
-		style.Faint(chapter.SizeHuman())),
-	)
-
 	log.Info("converting " + viper.GetString(key.FormatsUse))
-	path, err = pack.Save(chapter)
+	path, err = conv.Save(chapter)
 	if err != nil {
 		log.Error(err)
 		return "", err

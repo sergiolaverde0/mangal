@@ -2,12 +2,12 @@ package source
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/anilist"
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/util"
-	"github.com/sergiolaverde0/mangal/where"
+	"github.com/metafates/mangal/anilist"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/util"
+	"github.com/metafates/mangal/where"
 	"github.com/samber/lo"
 	"github.com/samber/mo"
 	"github.com/spf13/viper"
@@ -23,6 +23,11 @@ type date struct {
 	Year  int `json:"year"`
 	Month int `json:"month"`
 	Day   int `json:"day"`
+}
+
+// NewDate creates a date value. Exported for use by providers.
+func NewDate(year, month, day int) date {
+	return date{Year: year, Month: month, Day: day}
 }
 
 // Manga is a manga from a source.

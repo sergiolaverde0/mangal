@@ -2,12 +2,12 @@ package mini
 
 import (
 	"fmt"
-	"github.com/sergiolaverde0/mangal/downloader"
-	"github.com/sergiolaverde0/mangal/history"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/provider"
-	"github.com/sergiolaverde0/mangal/source"
-	"github.com/sergiolaverde0/mangal/util"
+	"github.com/metafates/mangal/downloader"
+	"github.com/metafates/mangal/history"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/provider"
+	"github.com/metafates/mangal/source"
+	"github.com/metafates/mangal/util"
 	"github.com/samber/lo"
 	"github.com/spf13/viper"
 	"golang.org/x/exp/slices"
@@ -47,8 +47,8 @@ func (m *mini) handleSourceSelectState() error {
 		providers = append(providers, provider.Builtins()...)
 		providers = append(providers, provider.Customs()...)
 
-		slices.SortFunc(providers, func(a *provider.Provider, b *provider.Provider) int {
-			return strings.Compare(b.String(), a.String())
+		slices.SortFunc(providers, func(a *provider.Provider, b *provider.Provider) bool {
+			return strings.Compare(a.String(), b.String()) < 0
 		})
 
 		title("Select Source")
@@ -130,8 +130,7 @@ func (m *mini) handleChapterSelectState() error {
 	var err error
 
 	erase := progress("Searching Chapters..")
-	err = m.selectedSource.LoadChaptersOf(m.selectedManga)
-	m.cachedChapters[m.selectedManga.URL] = m.selectedManga.Chapters
+	m.cachedChapters[m.selectedManga.URL], err = m.selectedSource.ChaptersOf(m.selectedManga)
 	erase()
 	if err != nil {
 		return err
@@ -405,8 +404,7 @@ func (m *mini) handleHistorySelectState() error {
 		ID:     c.MangaID,
 		Source: s,
 	}
-	err = m.selectedSource.LoadChaptersOf(manga)
-	chaps := manga.Chapters
+	chaps, err := m.selectedSource.ChaptersOf(manga)
 	erase()
 
 	if err != nil {

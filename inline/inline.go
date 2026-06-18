@@ -1,10 +1,10 @@
 package inline
 
 import (
-	"github.com/sergiolaverde0/mangal/downloader"
-	"github.com/sergiolaverde0/mangal/key"
-	"github.com/sergiolaverde0/mangal/log"
-	"github.com/sergiolaverde0/mangal/source"
+	"github.com/metafates/mangal/downloader"
+	"github.com/metafates/mangal/key"
+	"github.com/metafates/mangal/log"
+	"github.com/metafates/mangal/source"
 	"github.com/spf13/viper"
 	"os"
 )
@@ -13,6 +13,19 @@ func Run(options *Options) (err error) {
 	if options.Out == nil {
 		options.Out = os.Stdout
 	}
+
+	// Override download directory if specified
+	if options.DownloadDir != "" {
+		original := viper.GetString(key.DownloaderPath)
+		viper.Set(key.DownloaderPath, options.DownloadDir)
+		defer viper.Set(key.DownloaderPath, original)
+	}
+
+	defer func() {
+		for _, src := range options.Sources {
+			source.CloseSource(src)
+		}
+	}()
 
 	var mangas []*source.Manga
 	for _, src := range options.Sources {
@@ -90,12 +103,11 @@ func Run(options *Options) (err error) {
 		return nil
 	}
 
-	err = manga.Source.LoadChaptersOf(manga)
+	chapters, err = manga.Source.ChaptersOf(manga)
 	if err != nil {
 		return err
 	}
 
-	chapters = manga.Chapters
 	if options.ChaptersFilter.IsPresent() {
 		chapters, err = options.ChaptersFilter.MustGet()(chapters)
 		if err != nil {

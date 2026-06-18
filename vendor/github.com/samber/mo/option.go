@@ -2,7 +2,6 @@ package mo
 
 import (
 	"bytes"
-	"database/sql"
 	"database/sql/driver"
 	"encoding/gob"
 	"encoding/json"
@@ -51,16 +50,6 @@ func EmptyableToOption[T any](value T) Option[T] {
 	return Some(value)
 }
 
-// PointerToOption builds a Some Option when value is not nil, or None.
-// Play: https://go.dev/play/p/yPVMj4DUb-I
-func PointerToOption[T any](value *T) Option[T] {
-	if value == nil {
-		return None[T]()
-	}
-
-	return Some(*value)
-}
-
 // Option is a container for an optional value of type T. If value exists, Option is
 // of type Some. If the value is absent, Option is of type None.
 type Option[T any] struct {
@@ -68,13 +57,13 @@ type Option[T any] struct {
 	value     T
 }
 
-// IsPresent returns false when value is absent.
+// IsPresent returns true when value is absent.
 // Play: https://go.dev/play/p/nDqIaiihyCA
 func (o Option[T]) IsPresent() bool {
 	return o.isPresent
 }
 
-// IsAbsent returns false when value is present.
+// IsAbsent returns true when value is present.
 // Play: https://go.dev/play/p/23e2zqyVOQm
 func (o Option[T]) IsAbsent() bool {
 	return !o.isPresent
@@ -173,16 +162,6 @@ func (o Option[T]) FlatMap(mapper func(value T) Option[T]) Option[T] {
 	return None[T]()
 }
 
-// ToPointer returns value if present or a nil pointer.
-// Play: https://go.dev/play/p/N43w92SM-Bs
-func (o Option[T]) ToPointer() *T {
-	if !o.isPresent {
-		return nil
-	}
-
-	return &o.value
-}
-
 // MarshalJSON encodes Option into json.
 func (o Option[T]) MarshalJSON() ([]byte, error) {
 	if o.isPresent {
@@ -219,7 +198,7 @@ func (o *Option[T]) UnmarshalText(data []byte) error {
 	return json.Unmarshal(data, o)
 }
 
-// MarshalBinary is the interface implemented by an object that can marshal itself into a binary form.
+// BinaryMarshaler is the interface implemented by an object that can marshal itself into a binary form.
 func (o Option[T]) MarshalBinary() ([]byte, error) {
 	if !o.isPresent {
 		return []byte{0}, nil
@@ -235,7 +214,7 @@ func (o Option[T]) MarshalBinary() ([]byte, error) {
 	return append([]byte{1}, buf.Bytes()...), nil
 }
 
-// UnmarshalBinary is the interface implemented by an object that can unmarshal a binary representation of itself.
+// BinaryUnmarshaler is the interface implemented by an object that can unmarshal a binary representation of itself.
 func (o *Option[T]) UnmarshalBinary(data []byte) error {
 	if len(data) == 0 {
 		return errors.New("Option[T].UnmarshalBinary: no data")
@@ -268,24 +247,11 @@ func (o *Option[T]) GobDecode(data []byte) error {
 	return o.UnmarshalBinary(data)
 }
 
-// Scan implements the SQL sql.Scanner interface.
+// Scan implements the SQL driver.Scanner interface.
 func (o *Option[T]) Scan(src any) error {
 	if src == nil {
 		o.isPresent = false
 		o.value = empty[T]()
-		return nil
-	}
-
-	// is is only possible to assert interfaces, so convert first
-	// https://go.googlesource.com/proposal/+/refs/heads/master/design/43651-type-parameters.md#why-not-permit-type-assertions-on-values-whose-type-is-a-type-parameter
-	var t T
-	if tScanner, ok := interface{}(&t).(sql.Scanner); ok {
-		if err := tScanner.Scan(src); err != nil {
-			return fmt.Errorf("failed to scan: %w", err)
-		}
-
-		o.isPresent = true
-		o.value = t
 		return nil
 	}
 

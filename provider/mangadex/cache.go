@@ -1,9 +1,9 @@
 package mangadex
 
 import (
-	"github.com/sergiolaverde0/mangal/filesystem"
-	"github.com/sergiolaverde0/mangal/where"
 	"github.com/metafates/gache"
+	"github.com/metafates/mangal/filesystem"
+	"github.com/metafates/mangal/where"
 	"github.com/samber/mo"
 	"path/filepath"
 	"time"

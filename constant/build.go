@@ -1,7 +1,7 @@
 package constant
 
 var (
-	BuiltAt  = "ImageFormatUnknown"
-	BuiltBy  = "ImageFormatUnknown"
-	Revision = "ImageFormatUnknown"
+	BuiltAt  = "Unknown"
+	BuiltBy  = "Unknown"
+	Revision = "Unknown"
 )
